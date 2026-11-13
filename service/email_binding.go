@@ -4,7 +4,6 @@ import (
 	"crypto/rand"
 	"errors"
 	"fmt"
-	"html"
 	"math/big"
 	"slices"
 	"strings"
@@ -178,21 +177,18 @@ func generateEmailBindingCodes(requireOld bool) (emailBindingCodes, error) {
 	return codes, nil
 }
 
-func sendEmailBindingCodes(lang string, state model.EmailBindingState, codes emailBindingCodes) error {
-	subject := i18n.Translate(lang, i18n.MsgEmailBindingSubject, map[string]any{"SystemName": common.SystemName})
-	minutes := map[string]any{"Minutes": int(model.EmailBindingTTL / time.Minute)}
-	content := fmt.Sprintf("<p>%s</p><p>%s</p><p>%s</p>",
-		i18n.Translate(lang, i18n.MsgEmailBindingNewIntro),
-		i18n.Translate(lang, i18n.MsgEmailBindingCode, map[string]any{"Code": html.EscapeString(codes.New)}),
-		i18n.Translate(lang, i18n.MsgEmailBindingNewValidity, minutes))
+func sendEmailBindingCodes(_ string, state model.EmailBindingState, codes emailBindingCodes) error {
+	minutes := int(model.EmailBindingTTL / time.Minute)
+	subject, content := VerificationEmail(codes.New, minutes,
+		"Use this code to link this email address to your account.",
+		"If you did not request this change, you can ignore this email. Never share your code with anyone.")
 	if err := common.SendEmail(subject, state.Email, content); err != nil {
 		return err
 	}
 	if codes.Old != "" {
-		content = fmt.Sprintf("<p>%s</p><p>%s</p><p>%s</p>",
-			i18n.Translate(lang, i18n.MsgEmailBindingOldIntro),
-			i18n.Translate(lang, i18n.MsgEmailBindingCode, map[string]any{"Code": html.EscapeString(codes.Old)}),
-			i18n.Translate(lang, i18n.MsgEmailBindingOldValidity, minutes))
+		subject, content = VerificationEmail(codes.Old, minutes,
+			"A request was made to replace your current account email address. Use this code to confirm the change.",
+			"If you did not request this change, do not share this code and contact your administrator.")
 		return common.SendEmail(subject, state.CurrentEmail, content)
 	}
 	return nil
