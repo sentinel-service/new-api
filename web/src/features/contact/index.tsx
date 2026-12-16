@@ -16,13 +16,12 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Mail, MessageCircle } from 'lucide-react'
+import { Mail } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { PublicLayout } from '@/components/layout'
 
 const SUPPORT_EMAIL = 'apirouterai@gmail.com'
-const SUPPORT_WECHAT_ID = 'wxid_bx86mr5cg03y22'
 
 export function Contact() {
   const { t } = useTranslation()
@@ -39,7 +38,7 @@ export function Contact() {
           </p>
         </div>
 
-        <div className='grid gap-5 md:grid-cols-2'>
+        <div className='mx-auto grid max-w-md'>
           <a
             href={`mailto:${SUPPORT_EMAIL}`}
             className='border-border/60 bg-card hover:border-primary/40 group rounded-2xl border p-7 transition-colors'
@@ -53,21 +52,6 @@ export function Contact() {
               {SUPPORT_EMAIL}
             </span>
           </a>
-
-          <section className='border-border/60 bg-card rounded-2xl border p-7'>
-            <MessageCircle
-              aria-hidden='true'
-              className='text-primary mb-5 size-10'
-            />
-            <h2 className='mb-2 text-xl font-medium'>{t('WeChat')}</h2>
-            <p className='text-muted-foreground mb-5 text-sm'>
-              {t('Contact customer support on WeChat')}
-            </p>
-            <p className='font-medium'>
-              <span className='text-muted-foreground'>{t('WeChat ID')}: </span>
-              {SUPPORT_WECHAT_ID}
-            </p>
-          </section>
         </div>
       </main>
     </PublicLayout>
